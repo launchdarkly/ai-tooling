@@ -89,13 +89,15 @@ Each stage's `rolloutWeight` is capped at 50000 (50%). Do not add a 100% stage: 
 
 ### Step 3: Configure Metrics
 
-Select metrics that indicate problems. Each metric entry takes exactly `key` (a metric or metric group key), `isGroup`, and `autoRollback` (roll back automatically on regression, or only notify):
+Select metrics that indicate problems. Each metric entry takes `key` (a metric or metric group key), `isGroup`, `autoRollback` (roll back automatically on regression, or only notify), and optionally `analysisUnit`:
 
 | Metric Type | Example | `autoRollback` |
 |-------------|---------|----------------|
 | Error rate | `api-error-rate` | `true` |
 | Latency | `p99-response-time` | `false` (notify only) |
 | Conversion | `checkout-completed` | `true` |
+
+Each metric is analyzed by the rollout's `randomizationUnit` unless you set `analysisUnit` to a different context kind, for example randomizing on `user` but measuring an error rate per `request`. Leave it unset unless the user asks for a different unit. When set, it must differ from `randomizationUnit` and be one of the metric's `analysisUnits` (`get-metrics` lists them). It cannot be set on a metric group, a metric inside a group, or a percentile, ratio, or binary metric. Sample size still counts the randomization unit.
 
 ### Step 4: Start the Rollout
 
