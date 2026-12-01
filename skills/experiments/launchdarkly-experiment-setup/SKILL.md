@@ -192,6 +192,7 @@ Useful optional top-level fields:
 - `analysisConfig` — set only the fields the user set. Leave it unset to keep sequential testing on.
 
 Useful optional iteration fields:
+- `metrics[].analysisUnit` — analyze one metric by a different context kind than `randomizationUnit`, for example randomize on `user` and measure per `request`. Omit it to use `randomizationUnit`. It must differ from `randomizationUnit` and be one of the metric's `analysisUnits` (`get-metrics` lists them). It needs a warehouse `dataSource` with decoupled analysis enabled; LaunchDarkly-hosted experiments reject it. Not allowed on metric groups or percentile, ratio, or binary metrics.
 - `attributes` — array of context attribute keys to slice results by (e.g. `["country", "device"]`).
 - `covariateId` — covariate CSV id for stratified sampling.
 - `canReshuffleTraffic` — defaults to `true`; set `false` to lock users to their initial variation when allocations change.
