@@ -14,7 +14,7 @@
     "cache:clear": "promptfoo cache clear"
   },
   "devDependencies": {
-    "promptfoo": "^0.124.0"
+    "promptfoo": "^0.126.0"
   },
   "overrides": {
     "@ai-sdk/provider-utils@4": "4.0.46",
@@ -22,6 +22,7 @@
     "brace-expansion": "^5.0.9",
     "js-yaml@4": "^4.3.1",
     "mongoose": "^9.7.2",
+    "proxy-agent@8": "8.0.3",
     "sharp": "^0.35.3",
     "simple-git": "^4.0.2",
     "socket.io-parser": "^4.2.7",
