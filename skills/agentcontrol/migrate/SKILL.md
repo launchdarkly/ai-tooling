@@ -174,7 +174,7 @@ This is the first stage that writes code. It has eight sub-steps.
    ```typescript
    import { initClient, shutdown } from '@launchdarkly/ai-node';
 
-   await initClient(ldClient, { sdkKey: process.env.LAUNCHDARKLY_SDK_KEY }); // pass { sdkKey } if not using LD_SDK_KEY
+   await initClient(ldClient); // reuse the app's existing client (reads LD_SDK_KEY; pass { sdkKey } if using another env var)
    // ... on process exit:
    await shutdown();
    ```
