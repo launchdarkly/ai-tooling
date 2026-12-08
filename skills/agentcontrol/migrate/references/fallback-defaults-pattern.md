@@ -104,18 +104,31 @@ Features where "off" is a valid product state, such as an optional summary or a 
 from launchdarkly_ai_server import inspect_config
 
 state = await inspect_config("chat-assistant", context)
+if state["enabled"] and state["config"] is None:
+    raise ValueError("chat-assistant variation failed schema validation")
+if state["meta"] is not None and not state["enabled"]:
+    return render_without_assistant()  # explicitly disabled in LaunchDarkly
 if not state["enabled"]:
-    return render_without_assistant()
+    return render_without_assistant()  # missing config key or LaunchDarkly unreachable
 ```
 
 ```typescript
 import { inspectConfig } from '@launchdarkly/ai-node';
 
 const state = await inspectConfig('chat-assistant', context);
-if (!state.enabled) return renderWithoutAssistant();
+if (state.enabled && state.config === null) {
+  throw new Error('chat-assistant variation failed schema validation');
+}
+if (state.meta != null && !state.enabled) return renderWithoutAssistant(); // explicitly disabled in LaunchDarkly
+if (!state.enabled) return renderWithoutAssistant(); // missing config key or LaunchDarkly unreachable
 ```
 
-Both functions are async. `inspect_config` is an extra evaluation, so don't call it in front of every `invoke()`. The `except RuntimeError` branch calls it only after a failure.
+Mind the `config: None` / `null` contract:
+
+- **Disabled variation:** `inspect_config()` / `inspectConfig()` returns `enabled: False` / `false`, `config: None` / `null`, and a non-null `meta`. Branch on `meta is not None and not enabled` / `meta != null && !enabled` (not `config is not None` / `config !== null`), or the disabled branch becomes dead code.
+- **Enabled variation that fails schema validation:** `enabled` is `True` / `true` and `config` is `None` / `null`. Raise or surface an error rather than treating it as disabled or falling back silently.
+
+Both functions are async. `inspect_config` / `inspectConfig` is an extra evaluation, so don't call it in front of every `invoke()`. The `except RuntimeError` / `catch` branch calls it only after a failure.
 
 ## Template placeholders
 

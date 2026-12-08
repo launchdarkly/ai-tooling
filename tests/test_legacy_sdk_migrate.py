@@ -93,6 +93,48 @@ class LegacySdkMigrateTests(unittest.TestCase):
         self.assertIn("toLangGraph", graph_ref)
         self.assertNotIn('No handler registered for tool "x"', migrate_skill)
 
+    def test_node_otel_inspect_config_and_tool_wrapper_guardrails(self):
+        legacy_skill = SKILL.read_text(encoding="utf-8")
+        legacy_mapping = API_MAPPING.read_text(encoding="utf-8")
+        migrate_skill = (ROOT / "skills/agentcontrol/migrate/SKILL.md").read_text(encoding="utf-8")
+        fallback_ref = (
+            ROOT / "skills/agentcontrol/migrate/references/fallback-defaults-pattern.md"
+        ).read_text(encoding="utf-8")
+        frameworks_ref = (
+            ROOT / "skills/agentcontrol/migrate/references/agent-mode-frameworks.md"
+        ).read_text(encoding="utf-8")
+
+        for doc in (legacy_skill, legacy_mapping, migrate_skill):
+            self.assertIn("@launchdarkly/ai-otel", doc)
+            self.assertIn("@launchdarkly/observability-node", doc)
+            self.assertIn("ConversationIdSpanProcessor", doc)
+            self.assertIn("once at startup before the first AI invocation", doc)
+            self.assertIn("launchdarkly.project_id", doc)
+            self.assertIn("await shutdown()", doc)
+
+        for doc in (legacy_skill, legacy_mapping, migrate_skill, fallback_ref):
+            self.assertIn("meta is not None and not enabled", doc)
+            self.assertIn("meta != null && !enabled", doc)
+            self.assertIn("schema validation", doc)
+
+        for doc in (legacy_skill, legacy_mapping, migrate_skill, frameworks_ref):
+            self.assertIn("wrap_tool_handlers", doc)
+            self.assertIn("StructuredTool.from_function", doc)
+            self.assertIn("args_schema", doc)
+
+    def test_legacy_template_conditionals_and_currency_updates(self):
+        legacy_skill = SKILL.read_text(encoding="utf-8")
+        legacy_mapping = API_MAPPING.read_text(encoding="utf-8")
+
+        self.assertIn("{{#flag}}...{{/flag}}", legacy_skill)
+        self.assertIn("{{#flag}}...{{/flag}}", legacy_mapping)
+        self.assertIn("@launchdarkly/ai-vercel-messages", legacy_skill)
+        self.assertIn("ai@^7", legacy_skill)
+        self.assertNotIn(
+            "Provider has no handler package (Bedrock, Gemini, Azure, internal gateway)",
+            legacy_skill,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
