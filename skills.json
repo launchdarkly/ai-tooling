@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "agent-graphs",
-      "description": "Create and manage agent graphs \u2014 directed graphs of configs connected by edges with handoff logic. Use when building multi-agent workflows where configs route to each other.",
+      "description": "Create and manage agent graphs \u2014 directed graphs of configs connected by edges with handoff logic. Use when building multi-agent workflows where configs route to each other. Formerly `aiconfig-agent-graphs`.",
       "path": "skills/agentcontrol/agent-graphs",
       "version": "0.1.0",
       "license": "Apache-2.0",
@@ -110,7 +110,7 @@
     },
     {
       "name": "built-in-metrics",
-      "description": "Instrument an existing codebase so LaunchDarkly records config metrics (duration, tokens, success/error, tool calls). Walks the ladder (convenience function \u2192 config() with a handler package \u2192 custom handler \u2192 manual track()) and picks the lowest-ceremony option that still captures what the Monitoring tab needs.",
+      "description": "Instrument an existing codebase so LaunchDarkly records config metrics (duration, tokens, success/error, tool calls). Walks the ladder (convenience function \u2192 config() with a handler package \u2192 custom handler \u2192 manual track()) and picks the lowest-ceremony option that still captures what the Monitoring tab needs. Formerly `aiconfig-ai-metrics`.",
       "path": "skills/agentcontrol/built-in-metrics",
       "version": "2.0.0-experimental",
       "license": "Apache-2.0",
@@ -118,7 +118,7 @@
     },
     {
       "name": "configs-create",
-      "description": "Create and configure configs in LaunchDarkly. Helps you choose between agent vs completion mode, create the config, add variations with models and prompts, and verify the setup.",
+      "description": "Create and configure configs in LaunchDarkly. Helps you choose between agent vs completion mode, create the config, add variations with models and prompts, and verify the setup. Formerly `aiconfig-create`.",
       "path": "skills/agentcontrol/configs-create",
       "version": "1.0.0-experimental",
       "license": "Apache-2.0",
@@ -126,14 +126,14 @@
     },
     {
       "name": "configs-targeting",
-      "description": "Configure config targeting rules to control which variations serve to different users. Enable percentage rollouts, attribute-based rules, segment targeting, and guarded rollouts.",
+      "description": "Configure config targeting rules to control which variations serve to different users. Enable percentage rollouts, attribute-based rules, segment targeting, and guarded rollouts. Formerly `aiconfig-targeting`.",
       "path": "skills/agentcontrol/configs-targeting",
       "version": "0.1.0",
       "compatibility": "Requires the remotely hosted LaunchDarkly MCP server. Scripted setup without MCP needs an API access token with ai-configs:write permission."
     },
     {
       "name": "configs-update",
-      "description": "Update, retire, and delete LaunchDarkly configs and their variations. Use when you need to modify config properties, change model parameters, update instructions or messages, take unused configs out of service, or permanently remove them.",
+      "description": "Update, retire, and delete LaunchDarkly configs and their variations. Use when you need to modify config properties, change model parameters, update instructions or messages, take unused configs out of service, or permanently remove them. Formerly `aiconfig-update`.",
       "path": "skills/agentcontrol/configs-update",
       "version": "1.0.0-experimental",
       "license": "Apache-2.0",
@@ -141,7 +141,7 @@
     },
     {
       "name": "configs-variations",
-      "description": "Experiment with configs by creating and managing variations. Helps you test different models, prompts, and parameters to find what works best through systematic experimentation.",
+      "description": "Experiment with configs by creating and managing variations. Helps you test different models, prompts, and parameters to find what works best through systematic experimentation. Formerly `aiconfig-variations`.",
       "path": "skills/agentcontrol/configs-variations",
       "version": "1.0.0-experimental",
       "license": "Apache-2.0",
@@ -165,7 +165,7 @@
     },
     {
       "name": "custom-metrics",
-      "description": "Create, track, retrieve, update, and delete custom business metrics for configs. Covers full lifecycle: define metrics with the LaunchDarkly MCP server, emit events via SDK, and query results.",
+      "description": "Create, track, retrieve, update, and delete custom business metrics for configs. Covers full lifecycle: define metrics with the LaunchDarkly MCP server, emit events via SDK, and query results. Formerly `aiconfig-custom-metrics`.",
       "path": "skills/agentcontrol/custom-metrics",
       "version": "1.1.0-experimental",
       "license": "Apache-2.0",
@@ -553,7 +553,7 @@
     },
     {
       "name": "migrate",
-      "description": "Migrate an application with hardcoded LLM prompts to a full LaunchDarkly AgentControl implementation on the current AI SDKs in five stages: audit the code, wrap the call, move the tools, verify metrics, attach evaluators. Use when the user wants to externalize model/prompt configuration, move from direct provider calls (OpenAI, Anthropic, Bedrock, Gemini, Strands) to a managed config, or stage a full hardcoded-to-LaunchDarkly migration. If the app already uses a legacy LaunchDarkly AI SDK (`launchdarkly-server-sdk-ai` / `ldai`, `@launchdarkly/server-sdk-ai`), use `legacy-sdk-migrate` instead.",
+      "description": "Migrate an application with hardcoded LLM prompts to a full LaunchDarkly AgentControl implementation on the current AI SDKs in five stages: audit the code, wrap the call, move the tools, verify metrics, attach evaluators. Use when the user wants to externalize model/prompt configuration, move from direct provider calls (OpenAI, Anthropic, Bedrock, Gemini, Strands) to a managed config, or stage a full hardcoded-to-LaunchDarkly migration. If the app already uses a legacy LaunchDarkly AI SDK (`launchdarkly-server-sdk-ai` / `ldai`, `@launchdarkly/server-sdk-ai`), use `legacy-sdk-migrate` instead. Formerly `aiconfig-migrate`.",
       "path": "skills/agentcontrol/migrate",
       "version": "0.2.0",
       "license": "Apache-2.0",
@@ -587,7 +587,7 @@
     },
     {
       "name": "online-evals",
-      "description": "Attach judges to config variations for automatic LLM-as-a-judge evaluation. Create custom judges, configure sampling rates, and monitor quality scores.",
+      "description": "Attach judges to config variations for automatic LLM-as-a-judge evaluation. Create custom judges, configure sampling rates, and monitor quality scores. Formerly `aiconfig-online-evals`.",
       "path": "skills/agentcontrol/online-evals",
       "version": "0.2.0",
       "compatibility": "Requires the remotely hosted LaunchDarkly MCP server. Scripted setup without MCP needs an API access token with ai-configs:write permission. SDK examples use `launchdarkly-ai-server` 0.3.0+ (Python) or `@launchdarkly/ai-node` 0.3.0+ (Node.js)."
@@ -602,7 +602,7 @@
     },
     {
       "name": "projects",
-      "description": "Guide for setting up LaunchDarkly projects in your codebase. Helps you assess your stack, choose the right approach, and integrate project management that makes sense for your architecture.",
+      "description": "Guide for setting up LaunchDarkly projects in your codebase. Helps you assess your stack, choose the right approach, and integrate project management that makes sense for your architecture. Formerly `aiconfig-projects`.",
       "path": "skills/agentcontrol/projects",
       "version": "0.5.0",
       "compatibility": "Requires the remotely hosted LaunchDarkly MCP server. Code that creates projects itself (scripts, IaC, admin tools) needs an API access token with projects:write permission."
@@ -652,7 +652,7 @@
     },
     {
       "name": "snippets",
-      "description": "Create and manage prompt snippets \u2014 reusable text blocks referenced inside config variation prompts. Keeps common instructions, personas, and guardrails consistent across multiple configs.",
+      "description": "Create and manage prompt snippets \u2014 reusable text blocks referenced inside config variation prompts. Keeps common instructions, personas, and guardrails consistent across multiple configs. Formerly `aiconfig-snippets`.",
       "path": "skills/agentcontrol/snippets",
       "version": "0.1.0",
       "license": "Apache-2.0",
@@ -660,7 +660,7 @@
     },
     {
       "name": "tools",
-      "description": "Give your agents capabilities through tools (function calling). Helps you identify what your agent needs to do, create tool definitions, and attach them to config variations.",
+      "description": "Give your agents capabilities through tools (function calling). Helps you identify what your agent needs to do, create tool definitions, and attach them to config variations. Formerly `aiconfig-tools`.",
       "path": "skills/agentcontrol/tools",
       "version": "1.1.0-experimental",
       "license": "Apache-2.0",
