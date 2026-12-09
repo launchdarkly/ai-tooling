@@ -161,25 +161,27 @@ This is the first stage that writes code. It has eight sub-steps.
    - Node.js/TypeScript: `@launchdarkly/ai-node` + `@launchdarkly/ai-openai-messages`, `-openai-agents`, `-claude-messages`, `-claude-agents`, `-langchain-messages`, or `-langchain-agents`
    - Bedrock, Gemini, and custom HTTP: no handler package; use the LangChain handler or a custom handler (see `built-in-metrics`)
 
-3. **Initialize the client.** The SDK initializes lazily from `LD_SDK_KEY` on the first call, so a plain app needs no init code. Call `init_client()` / `initClient()` at startup only to fail fast or pass options. If the app already has an `LDClient` for feature flags, hand it to the SDK instead of creating a second one:
+3. **Initialize the client.** The SDK initializes lazily from `LD_SDK_KEY` on the first call, so a plain app needs no init code. Call `init_client()` / `initClient()` at startup only to fail fast or pass options. If the app already has an `LDClient` for feature flags, hand it to the SDK instead of creating a second one (in Node.js, pass `{ sdkKey }` when the app uses a non-default env var such as `LAUNCHDARKLY_SDK_KEY` instead of `LD_SDK_KEY` so `launchdarkly.project_id` is populated on spans):
 
    ```python
    from launchdarkly_ai_server import init_client, shutdown
 
    await init_client(client=ldclient.get())   # reuse the app's existing client
    # ... on process exit:
-   await shutdown()                             # flushes events, then closes the client
+   await shutdown()                           # resets the AI SDK singleton and flushes OTel spans
    ```
 
    ```typescript
    import { initClient, shutdown } from '@launchdarkly/ai-node';
 
-   await initClient(ldClient); // reuse the app's existing client
+   await initClient(ldClient); // reuse the app's existing client (reads LD_SDK_KEY; pass { sdkKey } if using another env var)
    // ... on process exit:
    await shutdown();
    ```
 
-   Without a key, `init_client()` and every `invoke()` raise `RuntimeError` (a plain `Error` in Node.js). Don't let that crash startup: log a warning and let the fallback in sub-step 6 handle requests.
+   Always call `await shutdown()` (Python and Node.js) instead of raw `ld_client.close()` / `ldClient.close()` so the AI SDK singleton resets cleanly and OpenTelemetry spans flush. If you disable OpenTelemetry content capture with `configure(options=SDKOptions(capture_content=False))` (Python) or `configure({ options: { captureContent: false } })` (Node.js), call it **once at startup before the first AI invocation** (calling it afterward throws). In Node.js, always import `configure` from `@launchdarkly/ai-server` (`@launchdarkly/ai-otel` only pulls in OpenTelemetry peer dependencies and exports `{}`), and do not combine `@launchdarkly/observability-node` (`new Observability()`) with `@launchdarkly/ai-server` in the same process: `@launchdarkly/observability-node` registers the global `TracerProvider` first, preventing `@launchdarkly/ai-server` from attaching `ConversationIdSpanProcessor` and dropping online judge span events.
+
+   Without a key, `init_client()` / `initClient()` and every `invoke()` raise `RuntimeError` (a plain `Error` in Node.js). Don't let that crash startup: log a warning and let the fallback in sub-step 6 handle requests.
 
 4. **Hand off to `configs-create`, then `configs-targeting`.** Print the extracted model, prompt/instructions, parameters, and mode from the Stage 1 manifest, then tell the user: *"Run `/configs-create` with these inputs, then `/configs-targeting` to serve the new variation, then come back here."* Supply the config key the code will call (e.g. `chat-assistant`). Wait for the user to finish.
 
@@ -274,7 +276,7 @@ This is the first stage that writes code. It has eight sub-steps.
 
    See [before-after-examples.md](references/before-after-examples.md) for full Python OpenAI, Node.js Anthropic, and LangGraph agent-mode paired snippets.
 
-8. **Verify.** Run the app with a valid `LD_SDK_KEY`; confirm the call succeeds and the response matches pre-migration output. Then unset `LD_SDK_KEY` (or set `LD_SDK_KEY=sdk-invalid`) and confirm the fallback runs without error. Both paths must work before moving to Stage 3. To check what's being served without invoking, call `await inspect_config(key, context)` / `await inspectConfig(key, context)`; it returns `enabled`, the parsed config, and the variation metadata without raising.
+8. **Verify.** Run the app with a valid `LD_SDK_KEY`; confirm the call succeeds and the response matches pre-migration output. Then unset `LD_SDK_KEY` (or set `LD_SDK_KEY=sdk-invalid`) and confirm the fallback runs without error. Both paths must work before moving to Stage 3. To check what's being served without invoking, call `await inspect_config(key, context)` / `await inspectConfig(key, context)`; it returns `enabled`, `config`, and `meta` without raising. Mind its `config: None` / `null` contract: when a variation is **disabled**, it returns `enabled: False` / `false`, `config: None` / `null`, and a non-null `meta` — branch on `meta is not None and not enabled` / `meta != null && !enabled` (not `config is not None` / `config !== null`), or the disabled branch becomes dead code; when a variation is **enabled but fails schema validation**, `enabled` is `True` / `true` and `config` is `None` / `null` — raise or surface an error rather than treating it as disabled or falling back silently.
 
 Delegate: **`configs-create`** and **`configs-targeting`** (sub-step 4).
 
@@ -319,9 +321,9 @@ Skip this step if the audited app has no function calling / tools. Otherwise:
    });
    ```
 
-   Each function receives one argument, the parsed arguments dict, and may be sync or async. Keys must match the tool keys in LaunchDarkly exactly; a tool the model calls with no matching function raises `No handler registered for tool "x"`. For LangChain `@tool` objects, wrap them: `{"search-kb": lambda args: search_kb.invoke(args)}`. The `tools` skill covers the full contract.
+   Each function receives one argument, the parsed arguments dict, and may be sync or async. Keys must match the tool keys in LaunchDarkly exactly; handler packages omit any variation tool without a matching function before calling the model, so a mismatched key silently hides the tool. For LangChain `@tool` objects, wrap them: `{"search-kb": lambda args: search_kb.invoke(args)}`. The `tools` skill covers the full contract.
 
-   **For custom `StateGraph` shapes and custom handlers**, the handler receives tracked tool functions in its `tool_handlers` argument. Build **both** the `.bind_tools(...)` list and the `ToolNode(...)` from that argument, so the model and the executor see the same tools — see [agent-mode-frameworks.md § Custom `StateGraph`](references/agent-mode-frameworks.md).
+   **For custom `StateGraph` shapes and custom handlers**, the handler receives tracked tool functions in its `tool_handlers` / `toolHandlers` argument. Build **both** the `.bind_tools(...)` list and the `ToolNode(...)` from that argument, so the model and the executor see the same tools — see [agent-mode-frameworks.md § Custom `StateGraph`](references/agent-mode-frameworks.md). In Python, `execute_and_track()` / `wrap_tool_handlers` wraps tool callables in `async def wrapper(*args, **kwargs)` without `@functools.wraps`, so when building `StructuredTool.from_function(coroutine=fn, ...)` inside a custom LangChain/LangGraph handler, pass an explicit `args_schema` (a Pydantic model or JSON schema from `config["tools"][name]["parameters"]`); otherwise LangChain infers `(*args, **kwargs)` and live tool calls crash with `TypeError`.
 
 4. **Verify.** Run the app; confirm the tool flows still execute correctly, `get-agent-configs` (via the delegate) confirms the tools are attached server-side, and `$ld:ai:tool_call` events appear for the config.
 
@@ -395,7 +397,8 @@ Delegate: **`online-evals`** (sub-step 3, optional — offline eval doesn't dele
 
 | Situation | Action |
 |-----------|--------|
-| App already initializes `LDClient` for feature flags | Reuse it — `init_client(client=ldclient.get())` / `initClient(ldClient)`. Do not create a second client |
+| App already initializes `LDClient` for feature flags | Reuse it — `init_client(client=ldclient.get())` (Python) or `initClient(ldClient, { sdkKey })` (Node.js, passing `{ sdkKey }` if using a non-default env var like `LAUNCHDARKLY_SDK_KEY` so `launchdarkly.project_id` is populated on spans). Do not create a second client, and call `await shutdown()` instead of raw `ld_client.close()` / `ldClient.close()` |
+| Node.js app uses `@launchdarkly/observability-node` (`new Observability()`) | Do not combine `@launchdarkly/observability-node` with `@launchdarkly/ai-server` in the same process: `@launchdarkly/observability-node` registers the global `TracerProvider` first, which prevents `@launchdarkly/ai-server` from attaching `ConversationIdSpanProcessor` and drops online judge span events |
 | App is on the legacy AI SDK (`ldai`, `@launchdarkly/server-sdk-ai`) | Route to `legacy-sdk-migrate` instead — the configs already exist in LaunchDarkly, and that skill handles the code-only SDK upgrade |
 | App uses LangChain `ChatOpenAI(model=...)` | Use the LangChain handler package. For providers it doesn't build itself (anything but OpenAI, Anthropic, Bedrock), pass a model factory: `create_langchain_messages_handler(lambda cfg: ChatX(model=cfg["model"]["name"], **{k: v for k, v in cfg["model"].get("parameters", {}).items() if k != "tools"}))`. The factory gets the raw config, so drop `tools` |
 | Retry wrapper around the provider call | Keep it inside a custom handler, around the provider call. The SDK records one generation per `invoke()`, however many retries happen inside |
