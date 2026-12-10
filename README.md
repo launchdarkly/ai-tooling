@@ -105,7 +105,7 @@ The `aiconfig-*` skills were renamed on 2026-05-21 and their redirect stubs were
 
 ## Install as a Claude Code Plugin
 
-This repo is a [Claude Code plugin](https://code.claude.com/docs/en/create-plugins). Installing it gives you all the skills above plus the LaunchDarkly MCP server.
+This repo is a [Claude Code plugin](https://code.claude.com/docs/en/plugins/create). Installing it gives you all the skills above plus the LaunchDarkly MCP server.
 
 1. Add this repo as a plugin marketplace in Claude Code:
    ```
