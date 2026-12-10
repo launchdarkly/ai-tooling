@@ -95,7 +95,8 @@ Use the appropriate tool for the change. Every tool below, and `copy-flag-config
 
 - **`toggle-flag`**: Specify `on: true` or `on: false`, the `env`, and a `comment`.
 - **`update-rollout`**: Use `rolloutType: "percentage"` with human-friendly weights (e.g., 80 for 80%) that sum to 100, or `rolloutType: "variation"` with a `variationIndex`.
-- **`update-targeting-rules`**: Instructions support `addRule`, `removeRule`, `updateRuleVariationOrRollout`, `addClauses`, `removeClauses`, `reorderRules`.
+- **`update-targeting-rules`**: Instructions support `addRule`, `removeRule`, `updateRuleVariationOrRollout`, `addClauses`, `removeClauses`, `reorderRules`, `disableRule` and `enableRule`.
+  To stage a rule for human review, add it with `addRule` and `disabled: true` (not allowed with a progressive rollout), or switch an existing rule with `disableRule` or `enableRule` and a `ruleId`. Confirm each rule's `disabled` value with `get-flags` afterwards; do not turn the whole flag's targeting off to stage a rule.
 - **`update-flag-targeting`**: Instructions support `addTargets`, `removeTargets`, and `replaceTargets`, plus `addPrerequisite` and `removePrerequisite`. `addTargets` and `removeTargets` take an optional `contextKind`.
 
 See [Targeting Patterns](references/targeting-patterns.md) for detailed instruction examples.
