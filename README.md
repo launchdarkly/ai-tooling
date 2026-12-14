@@ -84,6 +84,25 @@ Agent Skills are modular, text-based playbooks that teach an agent how to perfor
 |-------|-------------|
 | `aws-devops-agent/experiment-orchestration` | Take a product goal through a LaunchDarkly experiment and a rollout (guarded, if the plan has it) in AWS DevOps Agent. `ldcli aws-devops-agent setup` installs it with the `experiment-orchestrator` custom agent. See [`skills/aws-devops-agent`](skills/aws-devops-agent/README.md). |
 
+## Renamed Skills
+
+The `aiconfig-*` skills were renamed on 2026-05-21 and their redirect stubs were removed in plugin 1.1.0. Update saved prompts and automation to the new names:
+
+| Old name | New name |
+|----------|----------|
+| `agentcontrol/aiconfig-create` | `agentcontrol/configs-create` |
+| `agentcontrol/aiconfig-update` | `agentcontrol/configs-update` |
+| `agentcontrol/aiconfig-targeting` | `agentcontrol/configs-targeting` |
+| `agentcontrol/aiconfig-variations` | `agentcontrol/configs-variations` |
+| `agentcontrol/aiconfig-projects` | `agentcontrol/projects` |
+| `agentcontrol/aiconfig-tools` | `agentcontrol/tools` |
+| `agentcontrol/aiconfig-snippets` | `agentcontrol/snippets` |
+| `agentcontrol/aiconfig-agent-graphs` | `agentcontrol/agent-graphs` |
+| `agentcontrol/aiconfig-online-evals` | `agentcontrol/online-evals` |
+| `agentcontrol/aiconfig-migrate` | `agentcontrol/migrate` |
+| `agentcontrol/aiconfig-custom-metrics` | `agentcontrol/custom-metrics` |
+| `agentcontrol/aiconfig-ai-metrics` | `agentcontrol/built-in-metrics` |
+
 ## Install as a Claude Code Plugin
 
 This repo is a [Claude Code plugin](https://code.claude.com/docs/en/create-plugins). Installing it gives you all the skills above plus the LaunchDarkly MCP server.
