@@ -189,6 +189,8 @@ result = await config(key="research-agent", handler=handlers, tool_handlers=TOOL
 
 This replaces the legacy `setup_run` / `finalize` node pattern: no tracker in graph state, no per-node tracking calls, and nothing run-scoped to exclude from a checkpointer. Build `build_chat_model` with every `model.parameters` key except `tools`, or use `create_langchain_agents_handler` if the graph is just a ReAct loop.
 
+> **Python `StructuredTool.from_function` gotcha:** `execute_and_track()` / `wrap_tool_handlers` wraps tool callables in `async def wrapper(*args, **kwargs)` without `@functools.wraps`. When building `StructuredTool.from_function(coroutine=fn, ...)` inside a custom LangChain/LangGraph handler, pass an explicit `args_schema` (a Pydantic model or JSON schema from `config["tools"][name]["parameters"]`); otherwise LangChain infers `(*args, **kwargs)` and live tool calls crash with `TypeError`.
+
 In Node.js the same shape applies with `createHandler([provider, 'agent'], fn)` and `usage_metadata` on each `AIMessage`. Prefer `createReactAgent` through the handler package unless the app needs graph-level control.
 
 ### CrewAI

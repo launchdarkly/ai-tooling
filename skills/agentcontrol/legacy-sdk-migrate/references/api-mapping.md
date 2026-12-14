@@ -33,12 +33,12 @@ Handler factory names follow `create_<provider>_<mode>_handler` (Python) and `cr
 | Metrics | `create_tracker()`, `track_metrics_of`, `track_*` / `createTracker()`, `trackMetricsOf`, `track*` | Generation metrics are automatic on `invoke()` / `stream()`; a background `run_judge()` / `runJudge()` returns judge metrics that the worker must track |
 | Feedback | `tracker.track_feedback()` / `tracker.trackFeedback()` | `get_client().track()` / `getClient().track()` with `result.track_data` / `result.trackData` (in Python, convert the context dict with `ldclient.Context.from_dict(context)`) |
 | Model parameters | Passed manually to provider client (`model=config.model.name`, `**config.model.parameters`) | Handler packages forward a per-handler allowlist of `model.parameters` (mapping `max_tokens` → `max_output_tokens` on OpenAI) and drop unknown keys; move app-scoped knobs to `model.custom`, and use an explicit allowlist in custom handlers |
-| Content capture | N/A (app owned any tracing) | Prompts, outputs, tool payloads, and judge reasoning are captured on OpenTelemetry spans by default in 1.0+ (`capture_content=True`); opt out with `configure(options=SDKOptions(capture_content=False))` / `configure({ options: { captureContent: false } })` |
+| Content capture | N/A (app owned any tracing) | Prompts, outputs, tool payloads, and judge reasoning are captured on OpenTelemetry spans by default in 1.0+ (`capture_content=True`); opt out once at startup before the first AI call with `configure(options=SDKOptions(capture_content=False))` (Python) or `configure({ options: { captureContent: false } })` (Node.js, imported from `@launchdarkly/ai-server`) |
 | Fallback | Default config object with `enabled=False` | `try`/`except` around `invoke()` (checking `inspect_config()` / `inspectConfig()` before falling back); `inspect_config()` / `inspectConfig()` to read state |
-| Template variables | Fourth argument to `completion_config` / `completionConfig` | `variables=` (convenience, Python), `{ variables }` (convenience, Node), or third argument to `invoke()` (`{{name}}` without spaces; `{{ldContext.*}}` replaces `{{ldctx.*}}`) |
+| Template variables | Fourth argument to `completion_config` / `completionConfig` | `variables=` (convenience, Python), `{ variables }` (convenience, Node), or third argument to `invoke()` (`{{name}}` without spaces; `{{ldContext.*}}` replaces `{{ldctx.*}}`; Mustache conditionals `{{#flag}}...{{/flag}}` / `{{^flag}}...{{/flag}}` are not supported) |
 | Judges | `create_judge()`, `judge_config()` / `createJudge()`, `judgeConfig()` | Judges attached to the variation; `skip_judges` / `skipJudges` plus a durable worker that runs and tracks `run_judge()` / `runJudge()` results |
 | Graphs | `agent_graph()`, `create_agent_graph()`, traversal helpers | `graph()`, `resolve_graph()` / `resolveGraph()` |
-| Shutdown | `ld_client.close()` / `ldClient.close()` | `shutdown()` |
+| Shutdown | `ld_client.close()` / `ldClient.close()` | `await shutdown()` (resets the AI SDK singleton and flushes OTel spans) |
 
 ## Packages
 
@@ -100,9 +100,9 @@ await initClient();   // optional
 await shutdown();
 ```
 
-If the app also evaluates ordinary feature flags, keep its existing server SDK client for those. To share one client, pass it to `init_client(client=ld_client)` / `initClient(ldClient)`.
+If the app also evaluates ordinary feature flags, keep its existing server SDK client for those. To share one client, pass it to `init_client(client=ld_client)` (Python) or `initClient(ldClient, { sdkKey })` (Node.js) — in Node.js, pass `{ sdkKey }` when the app reads a non-default env var (such as `LAUNCHDARKLY_SDK_KEY` instead of `LD_SDK_KEY`) so `launchdarkly.project_id` is populated on spans. Always call `await shutdown()` (Python and Node.js) instead of raw `ld_client.close()` / `ldClient.close()` so the AI SDK singleton resets cleanly and OpenTelemetry spans flush.
 
-In 1.0+, OpenTelemetry spans capture prompts, model output, tool arguments/results, and judge reasoning by default (`capture_content=True`). To opt out process-wide, call `configure()` before the first AI call:
+In 1.0+, OpenTelemetry spans capture prompts, model output, tool arguments/results, and judge reasoning by default (`capture_content=True`). To opt out process-wide, call `configure()` **once at startup before the first AI invocation** (calling it afterward throws):
 
 ```python
 from launchdarkly_ai_server import SDKOptions, configure
@@ -111,10 +111,12 @@ configure(options=SDKOptions(capture_content=False))
 ```
 
 ```typescript
-import { configure } from '@launchdarkly/ai-node';
+import { configure } from '@launchdarkly/ai-server';
 
 configure({ options: { captureContent: false } });
 ```
+
+In Node.js, always import `configure` from `@launchdarkly/ai-server` (`@launchdarkly/ai-otel` only pulls in OpenTelemetry peer dependencies and exports `{}`). Do not combine `@launchdarkly/observability-node` (`new Observability()`) with `@launchdarkly/ai-server` in the same process: `@launchdarkly/observability-node` registers the global `TracerProvider` first, preventing `@launchdarkly/ai-server` from attaching `ConversationIdSpanProcessor` and dropping online judge span events.
 
 ## Completion call: convenience function
 
@@ -267,16 +269,24 @@ To read state up front without raising and without calling a provider or emittin
 
 ```python
 state = await inspect_config("example-config-key", context)
+if state["enabled"] and state["config"] is None:
+    raise ValueError("AI config variation failed schema validation")
+if state["meta"] is not None and not state["enabled"]:
+    return FALLBACK  # explicitly disabled in LaunchDarkly
 if not state["enabled"]:
-    return FALLBACK
+    return FALLBACK  # missing config key or LaunchDarkly unreachable
 ```
 
 ```typescript
 const state = await inspectConfig('example-config-key', context);
-if (!state.enabled) return FALLBACK;
+if (state.enabled && state.config === null) {
+  throw new Error('AI config variation failed schema validation');
+}
+if (state.meta != null && !state.enabled) return FALLBACK; // explicitly disabled in LaunchDarkly
+if (!state.enabled) return FALLBACK; // missing config key or LaunchDarkly unreachable
 ```
 
-Inspecting first and then invoking evaluates the flag twice; keep the `try`/`except` either way, because LaunchDarkly can become unreachable between the two calls.
+Mind the `config: None` / `null` contract: when a variation is **disabled**, `inspect_config()` / `inspectConfig()` returns `enabled: False` / `false`, `config: None` / `null`, and a non-null `meta` — branch on `meta is not None and not enabled` / `meta != null && !enabled` (not `config is not None` / `config !== null`), or the disabled branch becomes dead code. When a variation is **enabled but fails schema validation**, `enabled` is `True` / `true` and `config` is `None` / `null` — raise or surface an error rather than treating it as disabled or falling back silently. Inspecting first and then invoking evaluates the flag twice; keep the `try`/`except` either way, because LaunchDarkly can become unreachable between the two calls.
 
 ## Agent mode and tools
 
@@ -338,6 +348,8 @@ const result = await config({
 ```
 
 Before deleting the loop, confirm that every tool it defined in code exists on each variation in LaunchDarkly. A tool missing from the variation is silently unavailable to the migrated agent; nothing fails. Do the same for a step cap or default model the old loop set: move it to the variation (or a custom handler) or tell the user. Then delete the hand-written loop, the provider tool-schema construction, and the manual `track_tool_call` / `trackToolCall` calls.
+
+In Python custom LangChain/LangGraph handlers using `execute_and_track()` / `wrap_tool_handlers`, note that `wrap_tool_handlers` wraps tool callables in `async def wrapper(*args, **kwargs)` without `@functools.wraps`. When building `StructuredTool.from_function(coroutine=fn, ...)`, pass an explicit `args_schema` (a Pydantic model or JSON schema from `config["tools"][name]["parameters"]`); otherwise LangChain infers `(*args, **kwargs)` and live tool calls crash with `TypeError`.
 
 ## Registries
 
