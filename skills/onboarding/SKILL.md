@@ -2,7 +2,7 @@
 name: onboarding
 description: "Scripted onboarding for LaunchDarkly: quiet execution, fixed sequence, SDK install, first flag with a live reveal, MCP offered afterwards. Enforces step completion before advancing and redirects drift. Use when adding LaunchDarkly, setting up or integrating feature flags in a project, SDK integration, or 'onboard me'."
 license: Apache-2.0
-compatibility: Requires an MCP-capable coding agent. SDK keys, client-side IDs, and mobile keys are only needed when the SDK key step runs. Creating an account from the terminal needs a shell and an ldcli release with `signup --email` and `setup --yes` (not released as of ldcli 3.16.0); without one, the skill falls back to the signup link.
+compatibility: Requires an MCP-capable coding agent. SDK keys, client-side IDs, and mobile keys are only needed when the SDK key step runs. Creating an account from the terminal needs a shell and an ldcli release with `signup --email` and `setup --yes` (not released as of ldcli 3.16.0). The skill installs or upgrades ldcli with npm or Homebrew; without it, the skill falls back to the signup link.
 metadata:
   author: launchdarkly
   version: "0.5.0"
@@ -185,12 +185,17 @@ Settle the account before installing, because a new account changes how the SDK 
 
 ### Sign up from the terminal
 
-The account is created with the LaunchDarkly CLI, `ldcli`. Every command runs and exits; none waits for input. Output is JSON when the terminal is not interactive, so read fields, not prose.
+The account is created with the LaunchDarkly CLI, `ldcli`. Run it as plain `ldcli`, never through a package launcher. Your commands run without a terminal, so ldcli never prompts: every command runs and exits, and its output is JSON. Read fields, not prose.
 
-**Check the CLI.** Run `ldcli signup --help`.
+**1. Make sure `ldcli` is installed.** Run `command -v ldcli`.
 
-- Not installed: ask once, "Creating your account needs the LaunchDarkly CLI. Install it? **[Install it] [I'll sign up on the website]**". On **Install it**, install it the way its own [installation instructions](https://github.com/launchdarkly/ldcli#installation) give for this machine (Homebrew on macOS, the npm global install where npm is present, otherwise the release binary). Never run it through a package launcher.
-- The help does not list `--email`: this release cannot create accounts yet. Use the [fallback](#signup-fallback).
+- Not found: install it with `npm install -g @launchdarkly/ldcli`. Where npm is missing and `brew` is on the PATH, use `brew install launchdarkly/tap/ldcli` instead. Then run `command -v ldcli` again. If neither installer is there, or it is still not found, use the [fallback](#signup-fallback). Tell the user in one line: "Installing the LaunchDarkly CLI."
+- Found: continue.
+
+**2. Make sure this release can sign up.** Run `ldcli signup --help`.
+
+- It lists `--email`: continue.
+- It does not: upgrade once, then check again. With npm, run `npm install -g @launchdarkly/ldcli`. A global install of 3.16.0 or earlier fails that upgrade with `EEXIST`, so in that case run `npm install -g --force @launchdarkly/ldcli` once. With Homebrew, run `brew upgrade ldcli`. If `--email` is still missing, use the [fallback](#signup-fallback).
 - `ldcli` says an access token is already set: the user already has an account and is signed in to the CLI. Treat it as **Yes**.
 
 **Ask how to create it:**
@@ -235,9 +240,9 @@ Branches at step 3:
 The account is pending: it works now and lasts 7 days unless the user claims it.
 
 1. When the user is there, tell them before creating it, in two lines: "I'll create a temporary account. It lasts 7 days unless you confirm your email, then it is deleted and the app falls back to the default values in your code, so flags stop changing anything." Then go ahead.
-2. Run `ldcli signup`. It stores its token and prints the SDK key, the claim link and the expiry date. Never print the key. Store `projectKey: default`, `envKey: test`. If it opened the browser instead of returning a claim link, this release has no pending accounts: use the email path or the [fallback](#signup-fallback).
-3. Put the claim link and the expiry date in the next message the user reads, and again in the wrap-up: "Confirm your email by <date> to keep this account: <claim link>. Or tell me your email and I'll do it from here." Never share the claim link anywhere else.
-4. To claim from the terminal: `ldcli claim --email <address>`, ask for the code, then `ldcli claim --email <address> --code <code>`. ldcli replaces its token, and the SDK key stays the same. If they claim with the link in the browser instead, run `ldcli login` afterwards before any other ldcli command.
+2. Run `ldcli signup`. With no terminal attached it does not prompt: it creates the pending account, stores its token, and prints the SDK key, the claim link and the expiry date. Never print the key. Store `projectKey: default`, `envKey: test`. If it opened the browser instead of returning a claim link, this release has no pending accounts: use the email path or the [fallback](#signup-fallback).
+3. Tell the user how to keep it, in the next message they read and again in the wrap-up: "To keep this account, run `ldcli claim --email <your email>` in your terminal by <date>, or open <claim link>. Or tell me your email and I'll start it from here." Never share the claim link anywhere else.
+4. If they ask you to claim it: `ldcli claim --email <address>`, ask for the code, then `ldcli claim --email <address> --code <code>`. ldcli replaces its token, and the SDK key stays the same. If they claim with the link in the browser instead, run `ldcli login` afterwards before any other ldcli command.
 
 #### The code
 
@@ -250,11 +255,11 @@ The six-digit code is the developer's proof that the account is theirs.
 
 #### Install with `ldcli setup --yes`
 
-After a terminal signup, install with ldcli instead of the nested skill. Run it from the app directory chosen in Step 1:
+After a terminal signup, install with ldcli instead of the nested skill, pointed at the app directory chosen in Step 1:
 
-`ldcli setup --yes --project default --environment test`
+`ldcli setup --yes --project default --environment test --path <app directory>`
 
-It detects the stack, installs the SDK, writes the initialization, and creates a flag named `my-new-flag` (an existing flag of that name counts as success). Then check its changes against the rules below (key in an environment variable, `.env` gitignored, one shared client, wait for initialization) and fix what differs. Use `my-new-flag` as the `flagKey` in Step 4; it already exists.
+It detects the stack, installs the SDK, creates a flag named `my-new-flag` (an existing flag of that name counts as success), and writes the initialization. The code it writes reads the key from `LAUNCHDARKLY_SDK_KEY`; setup writes the key to `.env` and adds `.env` to `.gitignore`. Never print the key or open `.env` in chat. Then check its changes against the rules below (one shared client, wait for initialization, and for a client-side or bundled app an env variable name the bundler exposes) and fix what differs. Work listed in its `next_steps` field is yours to do. Use `my-new-flag` as the `flagKey` in Step 4; it already exists.
 
 If it stops on an ambiguous package manager, rerun with `--package-manager` set from the lockfile. If it fails otherwise, install with the nested skill below and get the key with `ldcli environments get --project default --environment test`: write the matching key to `.env` without printing it.
 
@@ -309,7 +314,7 @@ The SDK needs a key. Default to fetching it for the user when MCP is connected; 
 
 - Account, MCP connected: fetch the key via `get-sdk-key` (server-side) or `get-environment` (client-side ID, mobile key), write it to `.env`, and ensure `.env` is gitignored. Never print key values.
 - Account, no MCP: give the direct link and have them paste it. `https://app.launchdarkly.com/projects/{projectKey}/settings/environments/{envKey}/keys`
-- No account: create it from the terminal ([Sign up from the terminal](#sign-up-from-the-terminal)). `ldcli setup --yes` writes the key. Only when that can't run, share the resolved signup link, write placeholder env vars so the code compiles, and continue.
+- No account: create it from the terminal ([Sign up from the terminal](#sign-up-from-the-terminal)). `ldcli setup --yes` writes the key to `.env`. Only when that can't run, share the resolved signup link, write placeholder env vars so the code compiles, and continue.
 
 Key type must match the integration: server-side SDK takes an **SDK key**, browser/client-side takes a **client-side ID**, mobile takes a **mobile key**. Env variable names and bundler rules live in [Apply code changes](sdk-install/apply/SKILL.md).
 
@@ -352,7 +357,7 @@ Do not print the page or the banner text in chat. Point the user to their browse
 Keep it to a few lines:
 - The flag is live. See it in LaunchDarkly: `https://app.launchdarkly.com/projects/{projectKey}/flags/{flagKey}/targeting?env={envKey}`
 - Nothing is committed. Your changes are on the `launchdarkly-onboarding` branch, so you can review, keep, or drop them however you like.
-- Pending account only: "Confirm your email by <date> to keep this account: <claim link>." After that date the account is deleted and the app serves the default values in your code.
+- Pending account only: "To keep this account, run `ldcli claim --email <your email>` by <date>, or open <claim link>." After that date the account is deleted and the app serves the default values in your code.
 - One choice for what's next. Drop the observability option if the plugin was added during setup.
 
 ```json

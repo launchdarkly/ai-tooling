@@ -489,7 +489,7 @@
       "path": "skills/onboarding",
       "version": "0.5.0",
       "license": "Apache-2.0",
-      "compatibility": "Requires an MCP-capable coding agent. SDK keys, client-side IDs, and mobile keys are only needed when the SDK key step runs. Creating an account from the terminal needs a shell and an ldcli release with `signup --email` and `setup --yes` (not released as of ldcli 3.16.0); without one, the skill falls back to the signup link.",
+      "compatibility": "Requires an MCP-capable coding agent. SDK keys, client-side IDs, and mobile keys are only needed when the SDK key step runs. Creating an account from the terminal needs a shell and an ldcli release with `signup --email` and `setup --yes` (not released as of ldcli 3.16.0). The skill installs or upgrades ldcli with npm or Homebrew; without it, the skill falls back to the signup link.",
       "tags": [
         "launchdarkly",
         "feature-flags",
