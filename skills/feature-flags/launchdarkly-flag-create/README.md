@@ -56,7 +56,7 @@ launchdarkly-flag-create/
 - [LaunchDarkly Flag Targeting](../launchdarkly-flag-targeting/): Control targeting after creating a flag
 - [LaunchDarkly Flag Cleanup](../launchdarkly-flag-cleanup/): Remove flags when they're no longer needed
 - [LaunchDarkly MCP Server](https://github.com/launchdarkly/mcp-server)
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 
 ## License
 

@@ -103,8 +103,8 @@ launchdarkly-flag-qualitative-feedback-setup/
 - [LaunchDarkly Flag Create](../launchdarkly-flag-create/) — Create the flag to attach feedback to
 - [LaunchDarkly Flag Targeting](../launchdarkly-flag-targeting/) — Control who sees the feedback widget via targeting rules
 - [LaunchDarkly Flag Cleanup](../launchdarkly-flag-cleanup/) — Remove the feedback flag when collection is complete
-- [Official Docs: User feedback](https://launchdarkly.com/docs/sdk/features/user-feedback)
-- [Official Docs: Viewing feedback](https://launchdarkly.com/docs/home/releases/user-feedback)
+- [Official Docs: User feedback](https://launchdarkly.com/docs/sdk/features/user-feedback?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
+- [Official Docs: Viewing feedback](https://launchdarkly.com/docs/home/releases/user-feedback?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 - [LaunchDarkly MCP Server](https://github.com/launchdarkly/mcp-server)
 
 ## License

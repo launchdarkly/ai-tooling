@@ -59,7 +59,7 @@ launchdarkly-flag-drift/
 - [LaunchDarkly Flag Cleanup](../launchdarkly-flag-cleanup/SKILL.md): Remove a flag from code entirely
 - [LaunchDarkly Flag Targeting](../launchdarkly-flag-targeting/SKILL.md): Change the default rule in LaunchDarkly instead of the code
 - [LaunchDarkly MCP Server](https://github.com/launchdarkly/mcp-server)
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 - [Agent Skills Specification](https://agentskills.io/specification)
 
 ## License

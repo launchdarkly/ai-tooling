@@ -44,7 +44,7 @@ configs-targeting/
 - [config Create](../configs-create/) - Create configs first
 - [config Variations](../configs-variations/) - Create variations to target
 - [config Online Evals](../online-evals/) - Attach judges
-- [Targeting Docs](https://docs.launchdarkly.com/home/ai-configs/target)
+- [Targeting Docs](https://launchdarkly.com/docs/home/agentcontrol/target?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 
 ## License
 

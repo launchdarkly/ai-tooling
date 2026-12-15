@@ -61,8 +61,8 @@ projects/
 
 ## Related
 
-- [LaunchDarkly AgentControl](https://docs.launchdarkly.com/home/ai-configs): Create configs after setting up projects
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly AgentControl](https://launchdarkly.com/docs/home/agentcontrol?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme): Create configs after setting up projects
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 - [Agent Skills Specification](https://agentskills.io/specification)
 
 ## License

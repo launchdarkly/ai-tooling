@@ -43,7 +43,7 @@ online-evals/
 - [config Create](../configs-create/) - Create configs first
 - [config Targeting](../configs-targeting/) - Enable targeting on judges
 - [config Variations](../configs-variations/) - Manage variations
-- [Online Evaluations Docs](https://docs.launchdarkly.com/home/ai-configs/online-evaluations)
+- [Online Evaluations Docs](https://launchdarkly.com/docs/home/agentcontrol/online-evaluations?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 
 ## License
 

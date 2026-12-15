@@ -58,7 +58,7 @@ migrate/
 - [Online Evals](../online-evals/): Delegated to by Stage 5 (evals)
 - [Configs Variations](../configs-variations/): Next step after migration for A/B testing
 - [Legacy SDK Migrate](../legacy-sdk-migrate/): Upgrade an app already on the legacy LaunchDarkly AI SDKs to the current handler-based SDKs
-- [LaunchDarkly AgentControl Docs](https://launchdarkly.com/docs/home/agentcontrol)
+- [LaunchDarkly AgentControl Docs](https://launchdarkly.com/docs/home/agentcontrol?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 
 ## License
 

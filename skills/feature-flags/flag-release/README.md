@@ -48,7 +48,7 @@ flag-release/
 - [LaunchDarkly Guarded Rollout](../launchdarkly-guarded-rollout/): Drive a bespoke rollout by hand
 - [LaunchDarkly Release Plans](../../release-autopilot/launchdarkly-release-plans/): Read and manage environment and flag release plans
 - [Release Autopilot Onboarding](../../release-autopilot/launchdarkly-release-autopilot-onboarding/): Set up a project's release plans
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 
 ## License
 

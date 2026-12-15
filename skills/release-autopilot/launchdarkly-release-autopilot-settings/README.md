@@ -40,7 +40,7 @@ Which GitHub repos are mapped for Release Autopilot, and which can I map?
 - [LaunchDarkly Release Autopilot Onboarding](../launchdarkly-release-autopilot-onboarding/): step-by-step first-time setup
 - [LaunchDarkly Flag Create](../../feature-flags/launchdarkly-flag-create/): Create flags after Release Autopilot is mapped
 - [LaunchDarkly MCP Server](https://github.com/launchdarkly/mcp-server)
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=release_autopilot&utm_content=ai_tooling_readme)
 
 ## License
 

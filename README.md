@@ -115,7 +115,7 @@ This repo is a [Claude Code plugin](https://code.claude.com/docs/en/create-plugi
    ```
    /plugin install launchdarkly@launchdarkly-ai-tooling
    ```
-3. Authenticate the LaunchDarkly MCP server when prompted with your [API access token](https://docs.launchdarkly.com/home/account/api).
+3. Authenticate the LaunchDarkly MCP server when prompted with your [API access token](https://launchdarkly.com/docs/home/account/api?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme).
 
 Once installed, skills are available as `/launchdarkly:<skill-name>` across all your projects, and the MCP server can read and modify your flags directly.
 

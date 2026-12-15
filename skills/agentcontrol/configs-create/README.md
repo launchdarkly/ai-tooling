@@ -41,7 +41,7 @@ configs-create/
 - [config Projects](../projects/): Create projects first
 - [config Tools](../tools/): Add tools after creating config
 - [config Variations](../configs-variations/): Add more variations for experimentation
-- [LaunchDarkly AgentControl Docs](https://docs.launchdarkly.com/home/ai-configs)
+- [LaunchDarkly AgentControl Docs](https://launchdarkly.com/docs/home/agentcontrol?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 
 ## License
 

@@ -40,7 +40,7 @@ tools/
 
 - [config Create](../configs-create/): Create the config before adding tools
 - [config Variations](../configs-variations/): Manage variations that tools attach to
-- [LaunchDarkly AgentControl Docs](https://docs.launchdarkly.com/home/ai-configs)
+- [LaunchDarkly AgentControl Docs](https://launchdarkly.com/docs/home/agentcontrol?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=agent_control&utm_content=ai_tooling_readme)
 
 ## License
 

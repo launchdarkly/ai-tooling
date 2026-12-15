@@ -47,7 +47,7 @@ flag-and-release-change/
 - [Should Flag Change](../should-flag-change/): The flag-worthiness decision
 - [LaunchDarkly Flag Create](../launchdarkly-flag-create/): Flag creation + SDK guarding patterns
 - [Flag Release](../flag-release/): Starting the flag release
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 
 ## License
 

@@ -64,7 +64,7 @@ launchdarkly-flag-targeting/
 - [LaunchDarkly Flag Create](../launchdarkly-flag-create/): Create flags before targeting them
 - [LaunchDarkly Flag Discovery](../launchdarkly-flag-discovery/): Audit flags and understand the landscape
 - [LaunchDarkly MCP Server](https://github.com/launchdarkly/mcp-server)
-- [LaunchDarkly Docs](https://docs.launchdarkly.com)
+- [LaunchDarkly Docs](https://launchdarkly.com/docs/home?utm_source=github&utm_medium=sdk_readme&utm_campaign=devrel&utm_term=growth&utm_content=ai_tooling_readme)
 
 ## License
 
