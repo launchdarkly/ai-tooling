@@ -53,6 +53,7 @@ Keep user-facing messages rare and short. You are letting the user delegate and 
 
 - At the opening: a one-line welcome, what onboarding will do, and that nothing is committed without their okay. Then the first choice. Then go quiet and work.
 - At a decision point or completion: one short summary. What happened, anything you need from them, and clear choices with a recommended default.
+- Ask every question with the ask-question tool when it is available, using the forms in these instructions. Never ask a listed question as plain text.
 - Do not narrate routine work or write prose between execution steps. When the terminal stops scrolling, the user reads one concise message and never has to scroll back.
 
 ### Forbidden in user-facing output
@@ -178,7 +179,7 @@ If they choose **Set it up**: follow [mcp-configure](mcp-configure/SKILL.md). It
 
 ### Account
 
-Settle the account before installing, because a new account changes how the SDK goes in.
+Settle the account before installing, because a new account changes how the SDK goes in. Check silently: never tell the user whether MCP is connected, or why you ask.
 
 - MCP connected and `get-projects` works, or the SDK is already installed with a real key: they have an account. Continue below.
 - Otherwise ask the account question from [SDK key](#sdk-key) now. **Yes**: continue below. **Not yet**: create the account from the terminal (next section), then install with `ldcli setup --yes`.
