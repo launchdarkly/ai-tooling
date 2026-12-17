@@ -243,7 +243,7 @@ The account is pending: it works now and is deleted after 3 days unless the user
 2. Run `ldcli signup`. With no terminal attached it does not prompt: it creates the pending account, stores its token, and returns the SDK key, `claimUrl`, `claimLinkExpiresAt` and `expiresAt`. Never print the key. Store `projectKey: default`, `envKey: test`. If it opened the browser instead of returning a claim link, this release has no pending accounts: use the email path or the [fallback](#signup-fallback).
 3. Tell the user how to keep it, in the next message they read: "To keep this account, run `ldcli claim --email <your email>` by <account expiry>, or open this link within the hour (do not share this link): <claim link>. After that hour, `ldcli claim --link` gives a new one." In the wrap-up, repeat it with the account expiry and `ldcli claim --link` in place of the link, since the link will have expired.
 4. If they ask you to claim it: `ldcli claim --email <address>`, ask for the code, then `ldcli claim --email <address> --code <code>`. ldcli replaces its token, and the SDK key stays the same. `claim --email` also cancels the earlier link.
-5. To check whether they have claimed it, run `ldcli claim --status`: `pending`, `claimed`, or `expired` (exit 1).
+5. To check whether they have claimed it, run `ldcli claim --status`: `pending`, `claimed`, `expired` (exit 1), or `none` (the token is not a pending account's, for example after an email signup).
 
 **The claim link** gives the account to whoever opens it. Show it only to the user in this conversation. Never put it in a file, a commit, a log, a pull request, an issue, or a shared channel, and never pass it to another agent or tool.
 
@@ -256,7 +256,7 @@ The account is pending: it works now and is deleted after 3 days unless the user
 | `pending_account_claimed` | The account was claimed and the old token no longer works. Run `ldcli login` if the user agrees (they finish its sign-in in the browser), or ask them to run it; then continue as **Yes**. |
 | `expired` or `pending_account_expired` (410) | The account was deleted. Say so in one line and offer to start again. |
 
-**After a claim**, ldcli lists the keys made while the account was pending, with `rotateNote` and `rotateCommands`. Pass the note on in one line and suggest running those commands, with the user's okay, because rotating breaks the old key at once; after it, update `.env` with the new key without printing it. If a printed command fails with `unknown flag: --project-key`, run it with `--project` and `--environment` instead.
+**After a claim**, ldcli lists the keys made while the account was pending, with `rotateNote` and `rotateCommands`. Pass the note on in one line and suggest running those commands, with the user's okay, because rotating breaks the old key at once; after it, update `.env` with the new key without printing it.
 
 #### The code
 
