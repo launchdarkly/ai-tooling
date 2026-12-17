@@ -2,26 +2,11 @@
 
 Thanks for contributing! This repo is a public collection of LaunchDarkly agent skills and playbooks.
 
-## Quick Start
+## Where Skills Are Edited
 
-1. Fork and clone the repo.
-2. Create a branch for your change.
-3. Follow the skill conventions in `docs/skills.md`.
-4. Open a PR.
+Skills under `skills/` are published from LaunchDarkly's MCP server repository, and each publish replaces `skills/` and `skills.json`. Open an issue or a PR with your proposed change; a maintainer applies it at the source, and it reaches this repo with the next publish.
 
-## Adding a New Skill
-
-1. Create a new directory under `skills/`:
-
-```
-skills/your-skill-name/
-└── SKILL.md
-```
-
-2. Copy the template from `template/SKILL.md.template`, rename it to `SKILL.md`, and fill it in.
-3. Add any references under a `references/` directory.
-4. Update the skill list in `README.md`.
-5. Regenerate the catalog: `python3 scripts/generate_catalog.py`.
+The plugin manifests, `.mcp.json`, and the rest of this repo are edited here directly.
 
 ## Skill Naming Guidelines
 
@@ -36,23 +21,10 @@ While a question tool's dialog is open (such as `AskUserQuestion`), the user may
 
 - When a skill shows something and then asks about it (a command to run, a plan to approve, a diff, a summary of a change), tell the agent to put that content in the question too: in the option's `preview` when the tool has one, or else in the question text. The message can show it as well, but the question cannot depend on it.
 - This applies to confirm questions ("Make this change", "Looks right") and to "Run this command" questions. A confirm question names what it changes, not only "Proceed?".
-- Where an eval covers the step, assert on the question's own text or preview, not only on the assistant's message. `runQuestionShowsCommand` in `evals/launchdarkly-release-plans/command-checks.js` is an example.
 
 ## Local Testing
 
 Point your agent client at the `skills/` directory. Specific setup depends on the client.
-
-### LLM evals (Promptfoo, metrics skills)
-
-The metrics skills have a Promptfoo suite under `tests/`. Run it before merging substantive changes to those skills or the evals (requires an Anthropic API key):
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-npm run eval:all
-```
-
-Run from the repository root. To run a single suite, `cd evals` and use `npm run eval:<suite-name>` (e.g., `eval:configs-create`). View results with `npm run eval:view`.
-
 
 ## Documentation
 

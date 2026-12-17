@@ -1,0 +1,11 @@
+issuer: https://token.actions.githubusercontent.com
+subject_pattern: repo:launchdarkly(@[0-9]+)?/mcp(@[0-9]+)?:.*
+claim_pattern:
+  event_name: push|workflow_dispatch
+  ref: refs/heads/main
+  job_workflow_ref: launchdarkly/mcp/\.github/workflows/publish-skills\.yml@refs/heads/main
+
+permissions:
+  contents: write
+  metadata: read
+  pull_requests: write
