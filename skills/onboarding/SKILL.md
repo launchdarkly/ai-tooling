@@ -237,12 +237,26 @@ Branches at step 3:
 
 #### Without an email (unattended)
 
-The account is pending: it works now and lasts 7 days unless the user claims it.
+The account is pending: it works now and is deleted after 3 days unless the user claims it. Until then some features are locked and there are limits on how much it can hold.
 
-1. When the user is there, tell them before creating it, in two lines: "I'll create a temporary account. It lasts 7 days unless you confirm your email, then it is deleted and the app falls back to the default values in your code, so flags stop changing anything." Then go ahead.
-2. Run `ldcli signup`. With no terminal attached it does not prompt: it creates the pending account, stores its token, and prints the SDK key, the claim link and the expiry date. Never print the key. Store `projectKey: default`, `envKey: test`. If it opened the browser instead of returning a claim link, this release has no pending accounts: use the email path or the [fallback](#signup-fallback).
-3. Tell the user how to keep it, in the next message they read and again in the wrap-up: "To keep this account, run `ldcli claim --email <your email>` in your terminal by <date>, or open <claim link>. Or tell me your email and I'll start it from here." Never share the claim link anywhere else.
-4. If they ask you to claim it: `ldcli claim --email <address>`, ask for the code, then `ldcli claim --email <address> --code <code>`. ldcli replaces its token, and the SDK key stays the same. If they claim with the link in the browser instead, run `ldcli login` afterwards before any other ldcli command.
+1. When the user is there, tell them before creating it, in two lines: "I'll create a temporary account. It lasts 3 days unless you claim it, then it is deleted and the app falls back to the default values in your code, so flags stop changing anything." Then go ahead.
+2. Run `ldcli signup`. With no terminal attached it does not prompt: it creates the pending account, stores its token, and returns the SDK key, `claimUrl`, `claimLinkExpiresAt` and `expiresAt`. Never print the key. Store `projectKey: default`, `envKey: test`. If it opened the browser instead of returning a claim link, this release has no pending accounts: use the email path or the [fallback](#signup-fallback).
+3. Tell the user how to keep it, in the next message they read: "To keep this account, run `ldcli claim --email <your email>` by <account expiry>, or open this link within the hour (do not share this link): <claim link>. After that hour, `ldcli claim --link` gives a new one." In the wrap-up, repeat it with the account expiry and `ldcli claim --link` in place of the link, since the link will have expired.
+4. If they ask you to claim it: `ldcli claim --email <address>`, ask for the code, then `ldcli claim --email <address> --code <code>`. ldcli replaces its token, and the SDK key stays the same. `claim --email` also cancels the earlier link.
+5. To check whether they have claimed it, run `ldcli claim --status`: `pending`, `claimed`, or `expired` (exit 1).
+
+**The claim link** gives the account to whoever opens it. Show it only to the user in this conversation. Never put it in a file, a commit, a log, a pull request, an issue, or a shared channel, and never pass it to another agent or tool.
+
+**ldcli errors while pending:**
+
+| `code` | Do |
+|---|---|
+| `pending_account_restricted` | The feature needs a claimed account. Tell the user to claim it (step 3). Don't retry and don't work around it. |
+| `pending_account_quota_exceeded` | The account is at its limit (`limit`, `max`). Stop creating more of that thing, say which limit and that claiming removes it, and continue without it. |
+| `pending_account_claimed` | The account was claimed and the old token no longer works. Run `ldcli login` if the user agrees (they finish its sign-in in the browser), or ask them to run it; then continue as **Yes**. |
+| `expired` or `pending_account_expired` (410) | The account was deleted. Say so in one line and offer to start again. |
+
+**After a claim**, ldcli lists the keys made while the account was pending, with `rotateNote` and `rotateCommands`. Pass the note on in one line and suggest running those commands, with the user's okay, because rotating breaks the old key at once; after it, update `.env` with the new key without printing it. If a printed command fails with `unknown flag: --project-key`, run it with `--project` and `--environment` instead.
 
 #### The code
 
@@ -357,7 +371,7 @@ Do not print the page or the banner text in chat. Point the user to their browse
 Keep it to a few lines:
 - The flag is live. See it in LaunchDarkly: `https://app.launchdarkly.com/projects/{projectKey}/flags/{flagKey}/targeting?env={envKey}`
 - Nothing is committed. Your changes are on the `launchdarkly-onboarding` branch, so you can review, keep, or drop them however you like.
-- Pending account only: "To keep this account, run `ldcli claim --email <your email>` by <date>, or open <claim link>." After that date the account is deleted and the app serves the default values in your code.
+- Pending account only: "To keep this account, run `ldcli claim --email <your email>` by <account expiry>, or `ldcli claim --link` for a claim link (it lasts 1 hour, do not share it)." After the expiry the account is deleted and the app serves the default values in your code.
 - One choice for what's next. Drop the observability option if the plugin was added during setup.
 
 ```json
