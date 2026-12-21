@@ -63,6 +63,7 @@
     "adm-zip": "^0.6.1",
     "axios": "^1.20.0",
     "brace-expansion": "^5.0.12",
+    "cross-spawn@7": "7.1.1",
     "csv-parse": "^7.0.2",
     "fast-uri": "^3.1.9",
     "hono": "^4.13.16",
