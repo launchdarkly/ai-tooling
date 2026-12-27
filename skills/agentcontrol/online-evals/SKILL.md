@@ -310,11 +310,11 @@ asyncio.run(main())
 
 ```typescript
 import { config, shutdown } from '@launchdarkly/ai-node';
-import { createOpenAIHandler } from '@launchdarkly/ai-openai-messages';
+import { createOpenAIMessagesHandler } from '@launchdarkly/ai-openai-messages';
 
 const result = await config({
   key: 'support-agent',
-  handler: createOpenAIHandler(),
+  handler: createOpenAIMessagesHandler(),
 }).invoke('How can LaunchDarkly help me?', { kind: 'user', key: 'user-123' });
 
 console.log(result.response);
@@ -358,9 +358,9 @@ for task in result.judge_tasks or []:
 
 ```typescript
 import { config, getClient, runJudge } from '@launchdarkly/ai-node';
-import { createOpenAIHandler } from '@launchdarkly/ai-openai-messages';
+import { createOpenAIMessagesHandler } from '@launchdarkly/ai-openai-messages';
 
-const handler = createOpenAIHandler();
+const handler = createOpenAIMessagesHandler();
 
 const result = await config({ key: 'support-agent', handler, skipJudges: true }).invoke(
   'How can LaunchDarkly help me?',
