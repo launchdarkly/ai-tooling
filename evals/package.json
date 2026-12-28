@@ -50,8 +50,8 @@
     "eval:matrix": "node scripts/run-models.js --models=haiku,sonnet,opus"
   },
   "devDependencies": {
-    "js-yaml": "^4.3.1",
-    "promptfoo": "^0.124.0",
+    "js-yaml": "^4.3.2",
+    "promptfoo": "^0.126.0",
     "zod": "^3.22.4"
   },
   "dependencies": {
@@ -60,9 +60,11 @@
   "overrides": {
     "adm-zip": "^0.6.0",
     "brace-expansion": "^5.0.9",
+    "cross-spawn@7": "7.1.1",
     "fast-uri": "^3.1.5",
     "ip-address": "^10.3.1",
     "mongoose": "^9.7.2",
+    "proxy-agent@8": "8.0.3",
     "protobufjs@7": "^7.6.5",
     "protobufjs@8": "^8.7.2",
     "sharp": "^0.35.3",
